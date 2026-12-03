@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "NODE_OPTIONS=--max-old-space-size=1024 tsc --noEmit"
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=1024 tsc --noEmit",
+    "i18n": "bun run scripts/build-i18n"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

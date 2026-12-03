@@ -16,6 +16,8 @@ export type Result = {
   label: string;
   value: string;
   note?: string;
+  /** optional placeholder values filled into the translated label template */
+  vars?: Record<string, string>;
 };
 
 export type Calculator = {
@@ -43,9 +45,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "bmi-calculator",
     name: "BMI Calculator",
     category: "Health",
-    short: "Body Mass Index aur healthy weight range.",
+    short: "Calculate your Body Mass Index and healthy weight range.",
     description:
-      "Body Mass Index (BMI) calculator aapki height aur weight se BMI nikalta hai aur healthy weight range, weight category (underweight, normal, overweight, obese) dikhata hai.",
+      "Body Mass Index (BMI) calculator that instantly tells you your BMI, your weight category and the healthy weight range for your height.",
     keywords: ["bmi calculator", "body mass index", "healthy weight", "bmi chart"],
     fields: [
       { name: "unit", label: "Units", type: "select", default: 0, options: [
@@ -64,7 +66,7 @@ export const CALCULATORS: Calculator[] = [
         cm = (v.heightFt * 12 + v.heightIn) * 2.54;
         kg = v.weight * 0.45359237;
       }
-      if (cm <= 0 || kg <= 0) return [{ label: "Result", value: "Height aur weight sahi daalein" }];
+      if (cm <= 0 || kg <= 0) return [{ label: "Result", value: "Please enter a valid height and weight" }];
       const m = cm / 100;
       const bmi = kg / (m * m);
       const minW = 18.5 * m * m;
@@ -82,17 +84,17 @@ export const CALCULATORS: Calculator[] = [
       ];
     },
     faq: [
-      { q: "BMI kaise calculate hota hai?", a: "BMI = weight (kg) ÷ (height in metres)²." },
-      { q: "Healthy BMI range kya hai?", a: "18.5 se 24.9 ke beech ka BMI normal weight maana jata hai." },
+      { q: "How is BMI calculated?", a: "BMI = weight (kg) ÷ (height in metres)²." },
+      { q: "Healthy BMI range kya hai?", a: "A BMI between 18.5 and 24.9 is considered a normal weight." },
     ],
   },
   {
     slug: "calorie-calculator",
     name: "Calorie Calculator (BMR + TDEE)",
     category: "Health",
-    short: "Daily calorie need, BMR aur TDEE.",
+    short: "Daily calorie needs, BMR and TDEE.",
     description:
-      "Calorie calculator se age, height, weight aur activity level ke basis par apni daily calorie requirement (TDEE), BMR aur macronutrient split jaanein.",
+      "Calorie calculator that estimates your BMR, TDEE (maintenance calories), target calories and macro split based on age, height, weight and activity level.",
     keywords: ["calorie calculator", "bmr calculator", "tdee", "daily calorie needs", "macro calculator"],
     fields: [
       { name: "gender", label: "Gender", type: "select", default: 0, options: [
@@ -136,9 +138,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "age-calculator",
     name: "Age Calculator",
     category: "Date & Time",
-    short: "Do dates ke beech exact age aur total days.",
+    short: "Exact age between two dates.",
     description:
-      "Age calculator se apni current age, total lived days, weeks, months aur agle birthday mein kitne din bache ye sab jaanein.",
+      "Age calculator that shows your exact age in years, months and days, plus total lived days, weeks and hours and days until your next birthday.",
     keywords: ["age calculator", "date of birth age", "days between two dates", "next birthday"],
     fields: [
       { name: "dob", label: "Date of Birth", type: "text", default: "1995-01-01", placeholder: "YYYY-MM-DD" },
@@ -150,7 +152,7 @@ export const CALCULATORS: Calculator[] = [
       if (isNaN(dob.getTime()) || isNaN(today.getTime()))
         return [{ label: "Result", value: "Date YYYY-MM-DD format mein daalein" }];
       const ms = today.getTime() - dob.getTime();
-      if (ms < 0) return [{ label: "Result", value: "Comparison date birth date se aage honi chahiye" }];
+      if (ms < 0) return [{ label: "Result", value: "The comparison date must be after the birth date" }];
       let years = today.getFullYear() - dob.getFullYear();
       let months = today.getMonth() - dob.getMonth();
       let days = today.getDate() - dob.getDate();
@@ -173,9 +175,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "date-difference-calculator",
     name: "Date Difference Calculator",
     category: "Date & Time",
-    short: "Do dates ke beech kitne din, hafte aur mahine.",
+    short: "Days, weeks and months between two dates.",
     description:
-      "Date difference calculator se do dates ke beech total days, weeks, months aur years ka exact antar jaanein — project planning aur events ke liye.",
+      "Date difference calculator that tells you the exact number of days, weeks and months between any two dates, along with the weekday of each date.",
     keywords: ["date difference calculator", "days between dates", "weekday calculator"],
     fields: [
       { name: "from", label: "From Date", type: "text", default: "", placeholder: "YYYY-MM-DD" },
@@ -201,9 +203,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "percentage-calculator",
     name: "Percentage Calculator",
     category: "Math",
-    short: "Percent of, % change aur percent difference.",
+    short: "Percent of, percent change and percent difference.",
     description:
-      "Percentage calculator: kisi number ka percentage nikalein, percent increase/decrease calculate karein aur do numbers ka percent difference jaanein.",
+      "Percentage calculator to find a percentage of any number, work out percentage increase or decrease, and calculate the percentage difference between two values.",
     keywords: ["percentage calculator", "percent increase", "percent decrease", "x percent of", "percent difference"],
     fields: [
       { name: "a", label: "Value A", type: "number", default: 250 },
@@ -211,10 +213,26 @@ export const CALCULATORS: Calculator[] = [
     ],
     compute: (v) => {
       const res: Result[] = [
-        { label: `${fmt(v.b)}% of ${fmt(v.a)}`, value: fmt((v.a * v.b) / 100, 4) },
-        { label: `${fmt(v.b)} is what % of ${fmt(v.a)}`, value: pct(v.a ? (v.b / v.a) * 100 : 0, 4) },
-        { label: `Increase ${fmt(v.b)}%`, value: fmt(v.a * (1 + v.b / 100), 4) },
-        { label: `Decrease ${fmt(v.b)}%`, value: fmt(v.a * (1 - v.b / 100), 4) },
+        {
+          label: "{p}% of {v}",
+          value: fmt((v.a * v.b) / 100, 4),
+          vars: { p: fmt(v.b), v: fmt(v.a) },
+        },
+        {
+          label: "{v} is what % of {p}",
+          value: pct(v.a ? (v.b / v.a) * 100 : 0, 4),
+          vars: { p: fmt(v.a), v: fmt(v.b) },
+        },
+        {
+          label: "Increase {p}%",
+          value: fmt(v.a * (1 + v.b / 100), 4),
+          vars: { p: fmt(v.b) },
+        },
+        {
+          label: "Decrease {p}%",
+          value: fmt(v.a * (1 - v.b / 100), 4),
+          vars: { p: fmt(v.b) },
+        },
         { label: "Difference (A − B)", value: fmt(v.a - v.b, 4) },
         { label: "Percent difference", value: pct(v.b ? Math.abs((v.a - v.b) / v.b) * 100 : 0, 4) },
       ];
@@ -225,9 +243,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "discount-calculator",
     name: "Discount Calculator",
     category: "Shopping",
-    short: "Discount, final price aur savings.",
+    short: "Final price, discount and savings.",
     description:
-      "Discount calculator se original price aur discount percent ke basis par final price, aapki total savings aur discount amount jaanein.",
+      "Discount calculator that shows the discount amount, the final price after discount and coupon, and exactly how much you save.",
     keywords: ["discount calculator", "sale price", "savings", "percent off"],
     fields: [
       { name: "price", label: "Original Price", type: "number", default: 1999, suffix: "₹" },
@@ -251,9 +269,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "emi-calculator",
     name: "Loan EMI Calculator",
     category: "Finance",
-    short: "Monthly EMI, total interest aur payment.",
+    short: "Monthly EMI, total interest and total payment.",
     description:
-      "EMI calculator: loan amount, interest rate aur tenure se monthly EMI, total payment aur total interest jaanein. Home loan, car loan aur personal loan ke liye.",
+      "Loan EMI calculator that instantly shows your monthly instalment, total interest and total payment for any loan amount, rate and tenure.",
     keywords: ["emi calculator", "loan calculator", "home loan emi", "car loan emi", "emi calculator india"],
     fields: [
       { name: "principal", label: "Loan Amount", type: "number", default: 5000000, suffix: "₹" },
@@ -263,7 +281,7 @@ export const CALCULATORS: Calculator[] = [
     compute: (v) => {
       const r = v.rate / 12 / 100;
       const y = Math.round(v.years * 12);
-      if (v.principal <= 0 || y <= 0) return [{ label: "Result", value: "Loan amount aur tenure daalein" }];
+      if (v.principal <= 0 || y <= 0) return [{ label: "Result", value: "Please enter a loan amount and a tenure" }];
       const emi = r === 0 ? v.principal / y : (v.principal * r * Math.pow(1 + r, y)) / (Math.pow(1 + r, y) - 1);
       const total = emi * y;
       return [
@@ -279,9 +297,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "sip-calculator",
     name: "SIP Calculator",
     category: "Finance",
-    short: "SIP future value aur returns.",
+    short: "SIP future value and estimated returns.",
     description:
-      "SIP calculator se monthly mutual fund invest karne par estimated future value, total invested amount aur expected returns jaanein.",
+      "SIP calculator that estimates the future value of your monthly mutual fund SIP, the amount invested and the expected returns.",
     keywords: ["sip calculator", "mutual fund calculator", "monthly investment", "sip returns"],
     fields: [
       { name: "amount", label: "Monthly SIP", type: "number", default: 5000, suffix: "₹" },
@@ -291,7 +309,7 @@ export const CALCULATORS: Calculator[] = [
     compute: (v) => {
       const r = v.rate / 12 / 100;
       const m = Math.round(v.years * 12);
-      if (v.amount <= 0 || m <= 0) return [{ label: "Result", value: "Amount aur period daalein" }];
+      if (v.amount <= 0 || m <= 0) return [{ label: "Result", value: "Please enter an amount and an investment period" }];
       const fv = r === 0 ? v.amount * m : v.amount * ((Math.pow(1 + r, m) - 1) / r) * (1 + r);
       const invested = v.amount * m;
       return [
@@ -307,9 +325,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "compound-interest-calculator",
     name: "Compound Interest Calculator",
     category: "Finance",
-    short: "CI, future value aur SI comparison.",
+    short: "Compound interest, future value and CI vs SI.",
     description:
-      "Compound interest calculator se principal, rate, tenure aur compounding frequency se future value aur compound interest jaanein.",
+      "Compound interest calculator that shows future value, compound interest and the difference between compound and simple interest for any compounding frequency.",
     keywords: ["compound interest calculator", "ci calculator", "future value", "compound interest formula"],
     fields: [
       { name: "principal", label: "Principal", type: "number", default: 100000, suffix: "₹" },
@@ -326,7 +344,7 @@ export const CALCULATORS: Calculator[] = [
       const f = [1, 2, 4, 12][Math.round(v.freq)] ?? 4;
       const r = v.rate / 100 / f;
       const per = f * v.years;
-      if (v.principal <= 0 || per <= 0) return [{ label: "Result", value: "Principal aur time daalein" }];
+      if (v.principal <= 0 || per <= 0) return [{ label: "Result", value: "Please enter a principal and a time period" }];
       const amount = v.principal * Math.pow(1 + r, per);
       const ci = amount - v.principal;
       const si = v.principal * (v.rate / 100) * v.years;
@@ -343,9 +361,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "simple-interest-calculator",
     name: "Simple Interest Calculator",
     category: "Finance",
-    short: "Simple interest aur maturity amount.",
+    short: "Simple interest and maturity amount.",
     description:
-      "Simple interest calculator se principal, rate aur time se simple interest aur maturity amount jaanein.",
+      "Simple interest calculator that gives the simple interest earned and the maturity amount for a principal, rate and time period.",
     keywords: ["simple interest calculator", "si calculator", "maturity amount"],
     fields: [
       { name: "principal", label: "Principal", type: "number", default: 200000, suffix: "₹" },
@@ -365,9 +383,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "gst-calculator",
     name: "GST Calculator",
     category: "Finance",
-    short: "GST, CGST, SGST aur IGST.",
+    short: "GST, CGST, SGST and IGST amounts.",
     description:
-      "GST calculator se product price par total GST, CGST, SGST ya IGST amount nikalein — inclusive aur exclusive dono price ke liye.",
+      "GST calculator that splits a price into taxable value, total GST, CGST, SGST and IGST for both GST-inclusive and GST-exclusive prices.",
     keywords: ["gst calculator", "cgst sgst calculator", "igst calculator", "gst inclusive exclusive"],
     fields: [
       { name: "amount", label: "Amount", type: "number", default: 1199, suffix: "₹" },
@@ -398,9 +416,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "profit-loss-calculator",
     name: "Profit & Loss Calculator",
     category: "Finance",
-    short: "Profit, loss, margin aur selling price.",
+    short: "Profit, loss, margin and selling price.",
     description:
-      "Profit aur loss calculator se cost price aur selling price ke basis par profit/loss amount, profit percentage aur margin jaanein.",
+      "Profit and loss calculator that shows profit or loss amount, profit percentage, margin and the selling price needed for a target profit.",
     keywords: ["profit and loss calculator", "profit percentage", "selling price calculator", "margin calculator"],
     fields: [
       { name: "cp", label: "Cost Price", type: "number", default: 800, suffix: "₹" },
@@ -421,9 +439,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "salary-calculator",
     name: "Salary Calculator",
     category: "Finance",
-    short: "CTC se gross aur in-hand salary.",
+    short: "Gross salary, in-hand salary and tax estimate.",
     description:
-      "Salary calculator se apni CTC se gross salary, monthly in-hand salary, PF deduction aur approximate income tax jaanein.",
+      "Salary calculator that converts your annual CTC into gross salary, monthly in-hand salary, PF deduction and an approximate income tax figure.",
     keywords: ["salary calculator", "ctc to in hand", "take home salary", "pf calculator", "income tax calculator"],
     fields: [
       { name: "ctc", label: "Annual CTC", type: "number", default: 1200000, suffix: "₹" },
@@ -466,9 +484,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "area-calculator",
     name: "Area Calculator",
     category: "Geometry",
-    short: "Rectangle, circle, triangle ka area.",
+    short: "Area and perimeter of common shapes.",
     description:
-      "Area calculator se rectangle, circle, square, triangle aur trapezoid ka area aur perimeter nikalte hain.",
+      "Area calculator for rectangle, circle, square, triangle and trapezoid, giving both area and perimeter instantly.",
     keywords: ["area calculator", "rectangle area", "circle area", "triangle area", "perimeter calculator"],
     fields: [
       { name: "shape", label: "Shape", type: "select", default: 0, options: [
@@ -515,9 +533,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "volume-calculator",
     name: "Volume Calculator",
     category: "Geometry",
-    short: "Box, cylinder, cone, sphere volume.",
+    short: "Volume and surface area of 3D shapes.",
     description:
-      "Volume calculator se cuboid, cylinder, cone, sphere aur cube ki volume aur surface area nikalte hain.",
+      "Volume calculator for cuboid, cylinder, cone, sphere and cube, showing volume capacity and total surface area.",
     keywords: ["volume calculator", "cylinder volume", "sphere volume", "surface area calculator"],
     fields: [
       { name: "shape", label: "Shape", type: "select", default: 0, options: [
@@ -559,9 +577,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "speed-distance-time-calculator",
     name: "Speed, Distance & Time Calculator",
     category: "Everyday",
-    short: "Speed, distance aur time mein se koi bhi ek.",
+    short: "Speed, distance or travel time from any two values.",
     description:
-      "Speed distance time calculator se speed, distance aur time mein se koi bhi do jaankar teesra calculate karein. Train, car aur travel planning ke liye.",
+      "Speed, distance and time calculator: enter any two of speed, distance and time and get the third one, including travel time in hours and minutes.",
     keywords: ["speed distance time calculator", "speed calculator", "travel time calculator"],
     fields: [
       { name: "speed", label: "Speed (km/h)", type: "number", default: 60 },
@@ -586,9 +604,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "fuel-cost-calculator",
     name: "Fuel Cost Calculator",
     category: "Everyday",
-    short: "Trip ka fuel cost aur mileage.",
+    short: "Fuel needed and trip cost.",
     description:
-      "Fuel cost calculator se trip distance, vehicle mileage aur fuel price par total fuel cost jaanein. Daily commute aur road trip planning ke liye.",
+      "Fuel cost calculator that estimates the litres of fuel needed and the total fuel cost for a trip, based on your vehicle mileage and fuel price.",
     keywords: ["fuel cost calculator", "mileage calculator", "petrol cost", "trip cost calculator"],
     fields: [
       { name: "distance", label: "Distance (km)", type: "number", default: 500 },
@@ -612,9 +630,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "electricity-bill-calculator",
     name: "Electricity Bill Calculator",
     category: "Everyday",
-    short: "Units aur slab se bijli bill.",
+    short: "Estimated bill from units consumed.",
     description:
-      "Electricity bill calculator se units consumed aur per-unit rate se monthly bijli bill amount aur average per unit cost jaanein.",
+      "Electricity bill calculator that estimates your monthly bill from the number of units consumed, the per-unit rate and fixed charges.",
     keywords: ["electricity bill calculator", "bijli bill calculator", "units to bill"],
     fields: [
       { name: "units", label: "Units consumed", type: "number", default: 250 },
@@ -635,9 +653,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "temperature-converter",
     name: "Temperature Converter",
     category: "Conversion",
-    short: "Celsius, Fahrenheit, Kelvin.",
+    short: "Celsius, Fahrenheit and Kelvin.",
     description:
-      "Temperature converter se Celsius, Fahrenheit aur Kelvin mein convert karein. Cooking, weather aur science ke liye handy.",
+      "Temperature converter that converts any value between Celsius, Fahrenheit and Kelvin, in both degrees and Kelvin.",
     keywords: ["temperature converter", "celsius to fahrenheit", "kelvin converter"],
     fields: [
       { name: "value", label: "Temperature value", type: "number", default: 25 },
@@ -666,9 +684,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "length-converter",
     name: "Length Converter",
     category: "Conversion",
-    short: "Feet-inch, meter, cm, inch, mile.",
+    short: "Metres, feet, inches, miles and more.",
     description:
-      "Length converter se feet, inch, meter, centimeter, kilometer aur miles ke beech convert karein.",
+      "Length converter between metres, centimetres, feet, inches, kilometres and miles for everyday and construction use.",
     keywords: ["length converter", "feet to inches", "meters to feet", "unit converter"],
     fields: [
       { name: "value", label: "Value", type: "number", default: 1 },
@@ -698,9 +716,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "weight-converter",
     name: "Weight Converter",
     category: "Conversion",
-    short: "Kg, pound, gram, ounce.",
+    short: "Kilograms, pounds, grams and ounces.",
     description:
-      "Weight converter se kilogram, pound, gram, ounce aur stone mein convert karein.",
+      "Weight converter between kilograms, pounds, grams, ounces and stone, useful for fitness and shipping calculations.",
     keywords: ["weight converter", "kg to pounds", "pounds to kg"],
     fields: [
       { name: "value", label: "Value", type: "number", default: 70 },
@@ -728,9 +746,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "time-duration-calculator",
     name: "Time Duration Calculator",
     category: "Date & Time",
-    short: "Days ko years/months mein badalna.",
+    short: "Days, weeks, months and years.",
     description:
-      "Time duration calculator se total days, hours aur minutes ko weeks, months aur years mein convert karein — sprint planning aur project deadlines ke liye.",
+      "Time duration calculator that converts a total number of days, hours and minutes into weeks, months and years for planning.",
     keywords: ["time duration calculator", "days to years", "hours in weeks", "duration calculator"],
     fields: [
       { name: "days", label: "Days", type: "number", default: 365 },
@@ -753,9 +771,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "lcm-hcf-gcd-calculator",
     name: "LCM & HCF / GCD Calculator",
     category: "Math",
-    short: "LCM, HCF aur gcd nikalein.",
+    short: "LCM, HCF and prime factors.",
     description:
-      "LCM aur HCF calculator se do numbers ka least common multiple, greatest common divisor aur unke prime factors jaanein.",
+      "LCM and HCF calculator that finds the least common multiple, the greatest common divisor and the prime factors of any two numbers.",
     keywords: ["lcm hcf calculator", "gcd calculator", "least common multiple", "greatest common divisor"],
     fields: [
       { name: "a", label: "First Number", type: "number", default: 12 },
@@ -785,9 +803,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "quadratic-equation-calculator",
     name: "Quadratic Equation Calculator",
     category: "Math",
-    short: "ax²+bx+c ke roots.",
+    short: "Roots of ax² + bx + c = 0.",
     description:
-      "Quadratic equation calculator se ax² + bx + c = 0 ke roots, discriminant aur vertex jaanein.",
+      "Quadratic equation calculator that solves ax² + bx + c = 0 and gives both roots, the discriminant, and the sum and product of the roots.",
     keywords: ["quadratic equation calculator", "quadratic roots", "discriminant", "solve quadratic"],
     fields: [
       { name: "a", label: "a (x² ka coefficient)", type: "number", default: 1 },
@@ -820,9 +838,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "square-cube-root-calculator",
     name: "Square & Cube Root Calculator",
     category: "Math",
-    short: "Square aur cube root nikalein.",
+    short: "Square root, cube root, square and cube.",
     description:
-      "Square root aur cube root calculator se kisi number ka √, ∛, square aur cube nikalte hain.",
+      "Square root and cube root calculator giving the square root, cube root, square and cube of any number.",
     keywords: ["square root calculator", "cube root calculator", "sqrt calculator"],
     fields: [
       { name: "value", label: "Number", type: "number", default: 144 },
@@ -838,9 +856,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "trigonometry-calculator",
     name: "Trigonometry Calculator",
     category: "Math",
-    short: "Sin, cos, tan aur inverse.",
+    short: "Sin, cos, tan and inverse values.",
     description:
-      "Trigonometry calculator se angle ke sin, cos, tan ya value ke inverse trigonometric angles jaanein (degrees aur radians dono).",
+      "Trigonometry calculator for sin, cos and tan of any angle, plus inverse sine, cosine and tangent, in degrees or radians.",
     keywords: ["trigonometry calculator", "sin cos tan", "inverse sin calculator"],
     fields: [
       { name: "value", label: "Value", type: "number", default: 30 },
@@ -876,9 +894,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "percentage-increase-decrease-calculator",
     name: "% Increase / Decrease Calculator",
     category: "Math",
-    short: "Change percentage aasan se.",
+    short: "Find the change between two values.",
     description:
-      "Percentage increase aur decrease calculator se do numbers ke beech change percent nikalte hain.",
+      "Percentage increase and decrease calculator that shows the percentage change, the direction of the change and the absolute difference between two values.",
     keywords: ["percentage increase calculator", "percentage decrease calculator", "change percent"],
     fields: [
       { name: "from", label: "From Value", type: "number", default: 80 },
@@ -898,9 +916,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "random-number-generator",
     name: "Random Number Generator",
     category: "Everyday",
-    short: "Range aur count ke saath random numbers.",
+    short: "Random numbers in any range.",
     description:
-      "Random number generator se apni range (min-max) aur number of results choose karke random numbers banayein — draws, quizzes aur testing ke liye.",
+      "Random number generator that picks random numbers between a minimum and maximum, with your choice of how many results to generate.",
     keywords: ["random number generator", "random number picker", "random picker"],
     clientOnly: true,
     fields: [
@@ -925,9 +943,9 @@ export const CALCULATORS: Calculator[] = [
     slug: "word-counter",
     name: "Word & Character Counter",
     category: "Content",
-    short: "Words, characters aur reading time.",
+    short: "Words, characters and reading time.",
     description:
-      "Word counter se text ke words, characters, sentences, paragraphs aur estimated reading time jaanein — SEO content writing ke liye.",
+      "Word and character counter that counts words, characters, sentences and paragraphs and estimates the reading time of your text.",
     keywords: ["word counter", "character counter", "letter counter", "reading time"],
     fields: [{ name: "text", label: "Your text", type: "textarea", default: "" }],
     compute: (v) => {

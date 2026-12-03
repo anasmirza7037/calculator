@@ -12,9 +12,12 @@ type CalcCard = {
 };
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { useI18n } from "@/components/locale-provider";
+import { UI } from "@/i18n/content";
 
 export function CalculatorExplorer({ calculators }: { calculators: CalcCard[] }) {
   const [query, setQuery] = useState("");
+  const { t, locale } = useI18n();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -41,7 +44,7 @@ export function CalculatorExplorer({ calculators }: { calculators: CalcCard[] })
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Calculator search karein — EMI, BMI, GST, age..."
+          placeholder={t(UI.homeSearchPlaceholder)}
           className="h-11 pl-9"
           aria-label="Search calculators"
         />
@@ -49,7 +52,7 @@ export function CalculatorExplorer({ calculators }: { calculators: CalcCard[] })
 
       {filtered.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">
-          Koi calculator nahi mila. Dusre keyword se try karein.
+          {t(UI.homeNoResults)}
         </p>
       ) : (
         grouped.map(([category, items]) => (
@@ -57,7 +60,7 @@ export function CalculatorExplorer({ calculators }: { calculators: CalcCard[] })
             <h2 className="text-lg font-semibold">{category}</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((c) => (
-                <Link key={c.slug} href={`/calculators/${c.slug}`} className="group">
+                <Link key={c.slug} href={`/${locale}/calculators/${c.slug}`} className="group">
                   <Card className="h-full transition-colors group-hover:border-primary/50">
                     <CardContent className="space-y-1.5">
                       <p className="font-medium leading-tight">{c.name}</p>

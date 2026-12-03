@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { getCalculator, type Calculator, type Field, type Result } from "@/lib/calculators";
+import { getCalculator, type Field, type Result } from "@/lib/calculators";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,18 +13,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/components/locale-provider";
+import { UI } from "@/i18n/content";
 
-function initialValues(calc: Calculator) {
+function defaultValues(calc: NonNullable<ReturnType<typeof getCalculator>>) {
   const v: Record<string, number | string> = {};
   for (const f of calc.fields) {
     if (f.type === "select") {
-      const idx = f.options?.findIndex((o: { value: string }) => o.value === f.default) ?? -1;
+      const idx = f.options?.findIndex((o) => o.value === f.default) ?? -1;
       v[f.name] = idx >= 0 ? idx : 0;
     } else if (f.type === "number") {
       v[f.name] = typeof f.default === "number" ? f.default : 0;
     } else {
       v[f.name] = f.default ?? "";
-      if (!v[f.name] && (f.name === "today" || f.name === "to" || f.name === "from")) {
+      if (!v[f.name] && ["today", "to", "from"].includes(f.name)) {
         v[f.name] = new Date().toISOString().slice(0, 10);
       }
     }
@@ -32,7 +34,10 @@ function initialValues(calc: Calculator) {
   return v;
 }
 
-function numberFields(calc: Calculator, values: Record<string, number | string>) {
+function numericValues(
+  calc: NonNullable<ReturnType<typeof getCalculator>>,
+  values: Record<string, number | string>
+) {
   const out: Record<string, number | string> = {};
   for (const f of calc.fields) {
     if (f.type === "number") {
@@ -47,19 +52,19 @@ function numberFields(calc: Calculator, values: Record<string, number | string>)
 
 export function CalculatorForm({ slug }: { slug: string }) {
   const calc = getCalculator(slug)!;
+  const { t } = useI18n();
   const [values, setValues] = useState<Record<string, number | string>>(() =>
-    initialValues(calc)
+    defaultValues(calc)
   );
-
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
   const results: Result[] = useMemo(() => {
     if (calc.clientOnly && !mounted) return [];
     try {
-      return calc.compute(numberFields(calc, values));
+      return calc.compute(numericValues(calc, values));
     } catch {
-      return [{ label: "Error", value: "Calculation nahi ho paaya" }];
+      return [{ label: "Error", value: "The calculation could not be completed" }];
     }
   }, [calc, values, mounted]);
 
@@ -70,11 +75,17 @@ export function CalculatorForm({ slug }: { slug: string }) {
     }));
   }
 
+  function reset() {
+    setValues(defaultValues(calc));
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">{calc.name} Inputs</CardTitle>
+          <CardTitle className="text-lg">
+            {t(calc.name)} — {t(UI.calcInputs)}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           {calc.fields.map((f) => {
@@ -82,7 +93,7 @@ export function CalculatorForm({ slug }: { slug: string }) {
             return (
               <div key={f.name} className="space-y-2">
                 <Label htmlFor={id}>
-                  {f.label}
+                  {t(f.label)}
                   {f.suffix ? (
                     <span className="ml-1 text-muted-foreground">({f.suffix})</span>
                   ) : null}
@@ -100,7 +111,7 @@ export function CalculatorForm({ slug }: { slug: string }) {
                     <SelectContent>
                       {(f.options ?? []).map((o, i) => (
                         <SelectItem key={o.value} value={String(i)}>
-                          {o.label}
+                          {t(o.label)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -130,37 +141,15 @@ export function CalculatorForm({ slug }: { slug: string }) {
               </div>
             );
           })}
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() =>
-              setValues((prev) => {
-                const next = { ...prev };
-                for (const f of calc.fields) {
-                  if (f.type === "number") {
-                    next[f.name] = typeof f.default === "number" ? f.default : 0;
-                  } else if (f.type === "select") {
-                    const idx = f.options?.findIndex((o: { value: string }) => o.value === f.default) ?? -1;
-                    next[f.name] = idx >= 0 ? idx : 0;
-                  } else {
-                    next[f.name] = f.default ?? "";
-                    if (!next[f.name] && (f.name === "today" || f.name === "to" || f.name === "from")) {
-                      next[f.name] = new Date().toISOString().slice(0, 10);
-                    }
-                  }
-                }
-                return next;
-              })
-            }
-          >
-            Reset
+          <Button variant="outline" className="w-full" onClick={reset}>
+            {t(UI.calcReset)}
           </Button>
         </CardContent>
       </Card>
 
       <Card className="bg-muted/30">
         <CardHeader>
-          <CardTitle className="text-lg">Result</CardTitle>
+          <CardTitle className="text-lg">{t(UI.calcResult)}</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="space-y-3">
@@ -169,13 +158,17 @@ export function CalculatorForm({ slug }: { slug: string }) {
                 key={`${r.label}-${i}`}
                 className="flex flex-col gap-1 rounded-lg border bg-background p-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <dt className="text-sm text-muted-foreground">{r.label}</dt>
-                <dd className="text-base font-semibold break-all sm:text-right">{r.value}</dd>
+                <dt className="text-sm text-muted-foreground">
+                  {t(r.label, r.vars)}
+                </dt>
+                <dd className="text-base font-semibold break-all sm:text-right">
+                  {t(r.value)}
+                </dd>
               </div>
             ))}
           </dl>
           <p className="mt-4 text-xs text-muted-foreground">
-            Results aapke inputs ke basis par turant update hote hain.
+            {t(UI.calcLiveNote)}
           </p>
         </CardContent>
       </Card>
