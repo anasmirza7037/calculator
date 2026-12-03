@@ -5,6 +5,7 @@ import {
   DEFAULT_LOCALE,
   detectFromAcceptLanguage,
   isLocale,
+  PENDING_LOCALES,
 } from "@/i18n/locales";
 
 const LOCALE_COOKIE = "calc_locale";
@@ -57,6 +58,16 @@ export function proxy(request: NextRequest) {
       sameSite: "lax",
     });
     return response;
+  }
+
+  // A locale that exists but is not translated yet: fall back to English
+  // instead of keeping the foreign prefix in the URL.
+  const pending = PENDING_LOCALES.find((l) => l.code === first);
+  if (pending) {
+    const url = request.nextUrl.clone();
+    const rest = segments.slice(1).join("/");
+    url.pathname = rest ? `/${DEFAULT_LOCALE}/${rest}` : `/${DEFAULT_LOCALE}`;
+    return NextResponse.redirect(url, 308);
   }
 
   // Send the visitor to the best matching language version of the page.

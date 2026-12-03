@@ -6,12 +6,20 @@ import { getDictionaryLoader, translate } from "@/i18n/dictionary";
 import { UI } from "@/i18n/content";
 import { isLocale } from "@/i18n/locales";
 
-export const metadata: Metadata = {
-  title: "CalcHub — Free Online Calculators for Health, Finance, Maths & More",
-  description:
-    "Free online calculator hub with 29 calculators for health, finance, maths, geometry and conversions — BMI, EMI, SIP, GST, age, percentage and more. Instant results, no sign-up.",
-  alternates: { canonical: "" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const dict = await getDictionaryLoader(locale)();
+  return {
+    title: translate(dict, UI.homeTitle),
+    description: translate(dict, UI.homeSubtitle, { n: CALCULATORS.length }),
+    alternates: { canonical: `/${locale}` },
+  };
+}
 
 export default async function HomePage({
   params,

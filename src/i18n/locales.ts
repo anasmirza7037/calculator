@@ -11,14 +11,6 @@ export const LOCALES: LocaleConfig[] = [
   { code: "en", name: "English", englishName: "English", htmlLang: "en" },
   { code: "hi", name: "हिन्दी", englishName: "Hindi", htmlLang: "hi" },
   { code: "bn", name: "বাংলা", englishName: "Bengali", htmlLang: "bn" },
-  { code: "ur", name: "اردو", englishName: "Urdu", htmlLang: "ur", rtl: true },
-  { code: "es", name: "Español", englishName: "Spanish", htmlLang: "es" },
-  { code: "fr", name: "Français", englishName: "French", htmlLang: "fr" },
-  { code: "de", name: "Deutsch", englishName: "German", htmlLang: "de" },
-  { code: "pt", name: "Português", englishName: "Portuguese", htmlLang: "pt" },
-  { code: "it", name: "Italiano", englishName: "Italian", htmlLang: "it" },
-  { code: "nl", name: "Nederlands", englishName: "Dutch", htmlLang: "nl" },
-  { code: "ru", name: "Русский", englishName: "Russian", htmlLang: "ru" },
   { code: "ar", name: "العربية", englishName: "Arabic", htmlLang: "ar", rtl: true },
   { code: "tr", name: "Türkçe", englishName: "Turkish", htmlLang: "tr" },
   { code: "id", name: "Bahasa Indonesia", englishName: "Indonesian", htmlLang: "id" },
@@ -26,6 +18,24 @@ export const LOCALES: LocaleConfig[] = [
   { code: "zh", name: "中文", englishName: "Chinese", htmlLang: "zh" },
   { code: "ja", name: "日本語", englishName: "Japanese", htmlLang: "ja" },
   { code: "ko", name: "한국어", englishName: "Korean", htmlLang: "ko" },
+];
+
+/**
+ * Languages whose dictionaries are not translated yet. They stay out of the
+ * language switcher and the URL routes until their dictionary is generated,
+ * so visitors never land on a page that promises a language but shows English.
+ * Re-enable them by moving the entry into LOCALES once
+ * `bun run scripts/build-i18n <code>` has completed for that locale.
+ */
+export const PENDING_LOCALES: LocaleConfig[] = [
+  { code: "es", name: "Español", englishName: "Spanish", htmlLang: "es" },
+  { code: "fr", name: "Français", englishName: "French", htmlLang: "fr" },
+  { code: "de", name: "Deutsch", englishName: "German", htmlLang: "de" },
+  { code: "pt", name: "Português", englishName: "Portuguese", htmlLang: "pt" },
+  { code: "it", name: "Italiano", englishName: "Italian", htmlLang: "it" },
+  { code: "nl", name: "Nederlands", englishName: "Dutch", htmlLang: "nl" },
+  { code: "ru", name: "Русский", englishName: "Russian", htmlLang: "ru" },
+  { code: "ur", name: "اردو", englishName: "Urdu", htmlLang: "ur", rtl: true },
 ];
 
 export const DEFAULT_LOCALE = "en";

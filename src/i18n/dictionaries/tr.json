@@ -464,7 +464,7 @@
   "{p}% of {v}": "{p}% / {v}",
   "{v} is what % of {p}": "{v}, {p}'nin %'sidir",
   "Please enter a loan amount and a tenure": "Lütfen kredi tutarını ve kullanım süresini girin",
-  "Please enter a mileage": "Lütfen bir kilometre girin",
+  "Please enter a mileage": "Lütfen km başına tüketim değerini girin",
   "Please enter a principal and a time period": "Lütfen bir anapara ve bir zaman dilimi girin",
   "Please enter a valid height and weight": "Lütfen geçerli bir boy ve kilo girin",
   "Please enter an amount and an investment period": "Lütfen bir tutar ve yatırım dönemi girin",

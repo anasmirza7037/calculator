@@ -150,7 +150,7 @@ export const CALCULATORS: Calculator[] = [
       const dob = new Date(v.dob);
       const today = new Date(v.today);
       if (isNaN(dob.getTime()) || isNaN(today.getTime()))
-        return [{ label: "Result", value: "Date YYYY-MM-DD format mein daalein" }];
+        return [{ label: "Result", value: "Please enter the date in YYYY-MM-DD format" }];
       const ms = today.getTime() - dob.getTime();
       if (ms < 0) return [{ label: "Result", value: "The comparison date must be after the birth date" }];
       let years = today.getFullYear() - dob.getFullYear();
@@ -187,7 +187,7 @@ export const CALCULATORS: Calculator[] = [
       const a = new Date(v.from);
       const b = new Date(v.to);
       if (isNaN(a.getTime()) || isNaN(b.getTime()))
-        return [{ label: "Result", value: "Dates YYYY-MM-DD format mein daalein" }];
+        return [{ label: "Result", value: "Please enter the dates in YYYY-MM-DD format" }];
       const days = Math.round(Math.abs(b.getTime() - a.getTime()) / 86400000);
       const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
       return [
@@ -597,7 +597,7 @@ export const CALCULATORS: Calculator[] = [
         res.push({ label: "Time", value: `${h} hr ${m} min` });
       }
       if (v.speed > 0) res.push({ label: "Speed in m/s", value: `${fmt((v.speed * 1000) / 3600)} m/s` });
-      return res.length ? res : [{ label: "Result", value: "Kam se kam ek value daalein" }];
+      return res.length ? res : [{ label: "Result", value: "Please enter at least one value" }];
     },
   },
   {
@@ -615,7 +615,7 @@ export const CALCULATORS: Calculator[] = [
       { name: "trips", label: "Number of trips", type: "number", default: 1 },
     ],
     compute: (v) => {
-      if (v.mileage <= 0) return [{ label: "Result", value: "Mileage daalein" }];
+      if (v.mileage <= 0) return [{ label: "Result", value: "Please enter the mileage" }];
       const litres = (v.distance * v.trips) / v.mileage;
       const cost = litres * v.price;
       return [
@@ -808,8 +808,8 @@ export const CALCULATORS: Calculator[] = [
       "Quadratic equation calculator that solves ax² + bx + c = 0 and gives both roots, the discriminant, and the sum and product of the roots.",
     keywords: ["quadratic equation calculator", "quadratic roots", "discriminant", "solve quadratic"],
     fields: [
-      { name: "a", label: "a (x² ka coefficient)", type: "number", default: 1 },
-      { name: "b", label: "b (x ka coefficient)", type: "number", default: -5 },
+      { name: "a", label: "a (coefficient of x²)", type: "number", default: 1 },
+      { name: "b", label: "b (coefficient of x)", type: "number", default: -5 },
       { name: "c", label: "c (constant)", type: "number", default: 6 },
     ],
     compute: (v) => {

@@ -456,11 +456,11 @@
   "The calculation could not be completed": "لا يمكن إكمال الحساب",
   "The comparison date must be after the birth date": "يجب أن يكون تاريخ المقارنة بعد تاريخ الميلاد",
   "Please enter a loan amount and a tenure": "الرجاء إدخال مبلغ القرض ومدته",
-  "Please enter a mileage": "Please enter a mileage",
+  "Please enter a mileage": "الرجاء إدخال استهلاك الوقود لكل كيلومتر",
   "Please enter a principal and a time period": "الرجاء إدخال الرئيسي والفترة الزمنية",
   "Please enter a valid height and weight": "الرجاء إدخال الطول والوزن الصحيحين",
   "Please enter an amount and an investment period": "الرجاء إدخال المبلغ وفترة الاستثمار",
-  "Please enter the values": "Please enter the values",
+  "Please enter the values": "الرجاء إدخال القيم",
   "Please include your email address so that we are able to reply to you.": "يرجى إدراج عنوان بريدك الإلكتروني حتى نتمكن من الرد عليك.",
   "Please note": "يرجى ملاحظة",
   "Popular Calculators": "الآلات الحاسبة الشعبية",
@@ -473,6 +473,6 @@
   "sin": "خطيئة",
   "tan": "تان",
   "{n} free calculators across {c} categories.": "{n} الآلات الحاسبة المجانية عبر فئات {c}.",
-  "{p}% of {v}": "{p}% of {v}",
-  "{v} is what % of {p}": "{v} is what % of {p}"
+  "{p}% of {v}": "{p}٪ من {v}",
+  "{v} is what % of {p}": "{v} كم نسبة مئوية من {p}"
 }

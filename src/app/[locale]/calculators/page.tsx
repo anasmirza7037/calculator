@@ -5,11 +5,23 @@ import { getDictionaryLoader, translate } from "@/i18n/dictionary";
 import { UI } from "@/i18n/content";
 import { isLocale } from "@/i18n/locales";
 
-export const metadata: Metadata = {
-  title: "All Free Online Calculators — Full List | CalcHub",
-  description:
-    "The full list of free CalcHub calculators — health, finance, maths, geometry, conversions and content tools, each with its own page.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const dict = await getDictionaryLoader(locale)();
+  return {
+    title: translate(dict, UI.allTitle),
+    description: translate(dict, UI.allSubtitle, {
+      n: CALCULATORS.length,
+      c: CATEGORIES.length,
+    }),
+    alternates: { canonical: `/${locale}/calculators` },
+  };
+}
 
 export default async function CalculatorsPage({
   params,

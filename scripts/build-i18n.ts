@@ -111,30 +111,62 @@ function unmaskPlaceholders(text: string, names: string[]): string {
   });
 }
 
-async function translateBatch(
+async function translateWithGoogle(
   strings: string[],
   target: string
-): Promise<string[]> {
+): Promise<string[] | null> {
   const maskedStrings = strings.map((text) => maskPlaceholders(text));
   const query = maskedStrings.map((m) => m.masked).join("\n");
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${target}&dt=t&q=${encodeURIComponent(query)}`;
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = (await res.json()) as unknown;
-  const payload = data as Array<Array<Array<unknown>>>;
-  const segments = payload[0] ?? [];
-  const translated = segments
+  if (!res.ok) return null;
+  const data = (await res.json()) as Array<Array<Array<unknown>>>;
+  const segments = data[0] ?? [];
+  const joined = segments
     .map((seg) => (seg[0] as string) ?? "")
     .join("")
     .split("\n");
-  if (translated.length !== strings.length) {
-    throw new Error(
-      `batch mismatch for ${target}: got ${translated.length}, expected ${strings.length}`
-    );
-  }
-  return translated.map(
+  if (joined.length !== strings.length) return null;
+  return joined.map(
     (t, i) => unmaskPlaceholders(t.trim(), maskedStrings[i].names) || ""
   );
+}
+
+async function translateWithMyMemory(
+  strings: string[],
+  target: string
+): Promise<string[] | null> {
+  const maskedStrings = strings.map((text) => maskPlaceholders(text));
+  const query = maskedStrings.map((m) => m.masked).join("\n");
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(query)}&langpair=en|${target}`;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const data = (await res.json()) as {
+    responseData?: { translatedText?: string };
+  };
+  const text = data.responseData?.translatedText;
+  if (!text) return null;
+  const parts = text.split("\n");
+  if (parts.length !== strings.length) return null;
+  return parts.map(
+    (t, i) => unmaskPlaceholders(t.trim(), maskedStrings[i].names) || ""
+  );
+}
+
+async function translateBatch(
+  strings: string[],
+  target: string
+): Promise<string[]> {
+  const providers = [translateWithGoogle, translateWithMyMemory];
+  for (const provider of providers) {
+    try {
+      const result = await provider(strings, target);
+      if (result) return result;
+    } catch {
+      // try the next provider
+    }
+  }
+  throw new Error(`all providers failed for ${target}`);
 }
 
 async function translateLocale(
