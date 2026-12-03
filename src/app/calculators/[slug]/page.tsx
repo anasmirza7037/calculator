@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalculatorForm } from "@/components/calculator-form";
-import { AdSlot } from "@/components/ad-slot";
 import { CALCULATORS, getCalculator } from "@/lib/calculators";
 
 export function generateStaticParams() {
@@ -123,8 +122,6 @@ export default async function CalculatorPage({
       <div className="mt-6">
         <CalculatorForm slug={calc.slug} />
       </div>
-
-      <AdSlot className="my-8" />
 
       <section className="mt-8 space-y-3">
         <h2 className="text-xl font-semibold">

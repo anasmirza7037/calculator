@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalculatorExplorer } from "@/components/calculator-explorer";
-import { AdSlot } from "@/components/ad-slot";
 import { CALCULATORS } from "@/lib/calculators";
 
 export const metadata: Metadata = {
@@ -59,8 +58,6 @@ export default function Home() {
         </div>
       </section>
 
-      <AdSlot className="my-8" />
-
       <section className="py-4">
         <CalculatorExplorer
           calculators={CALCULATORS.map((c) => ({
@@ -72,8 +69,6 @@ export default function Home() {
           }))}
         />
       </section>
-
-      <AdSlot className="my-8" />
 
       <section className="mt-10 space-y-4 rounded-xl border p-6">
         <h2 className="text-xl font-semibold">Popular calculators</h2>

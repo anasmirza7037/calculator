@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdSlot } from "@/components/ad-slot";
 import { CATEGORIES, CALCULATORS } from "@/lib/calculators";
 
 export const metadata: Metadata = {
@@ -19,8 +18,6 @@ export default function CalculatorsPage() {
       <p className="mt-2 text-sm text-muted-foreground">
         {CALCULATORS.length} free calculators, {CATEGORIES.length} categories mein.
       </p>
-
-      <AdSlot className="my-8" />
 
       <div className="mt-6 space-y-8">
         {CATEGORIES.map((cat) => (
