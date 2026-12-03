@@ -7,12 +7,12 @@ import { CALCULATORS } from "@/lib/calculators";
 export const metadata: Metadata = {
   title: "CalcHub — Free Online Calculators for Health, Finance, Maths & More",
   description:
-    "Free online calculator hub — BMI, EMI, SIP, GST, age, percentage, area, temperature converter aur 30+ calculators. Bina sign-up, instant results.",
+    "Free online calculator hub — BMI, EMI, SIP, GST, age, percentage, area, temperature converter aur 29 free calculators. Bina sign-up, instant results.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "CalcHub — Free Online Calculators",
     description:
-      "30+ free calculators for health, finance, maths, geometry aur conversions. Instant results, mobile friendly.",
+      "29 free calculators for health, finance, maths, geometry aur conversions. Instant results, mobile friendly.",
     url: "/",
     type: "website",
   },
@@ -62,7 +62,15 @@ export default function Home() {
       <AdSlot className="my-8" />
 
       <section className="py-4">
-        <CalculatorExplorer calculators={CALCULATORS} />
+        <CalculatorExplorer
+          calculators={CALCULATORS.map((c) => ({
+            slug: c.slug,
+            name: c.name,
+            short: c.short,
+            category: c.category,
+            keywords: c.keywords,
+          }))}
+        />
       </section>
 
       <AdSlot className="my-8" />

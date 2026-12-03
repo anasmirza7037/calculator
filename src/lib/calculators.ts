@@ -26,7 +26,8 @@ export type Calculator = {
   description: string;
   keywords: string[];
   fields: Field[];
-  compute: (v: Record<string, number | string>) => Result[];
+  compute: (v: any) => Result[];
+  clientOnly?: boolean;
   faq?: { q: string; a: string }[];
 };
 
@@ -141,7 +142,7 @@ export const CALCULATORS: Calculator[] = [
     keywords: ["age calculator", "date of birth age", "days between two dates", "next birthday"],
     fields: [
       { name: "dob", label: "Date of Birth", type: "text", default: "1995-01-01", placeholder: "YYYY-MM-DD" },
-      { name: "today", label: "Comparison Date", type: "text", default: "2025-01-01", placeholder: "YYYY-MM-DD" },
+      { name: "today", label: "Comparison Date", type: "text", default: "", placeholder: "YYYY-MM-DD" },
     ],
     compute: (v) => {
       const dob = new Date(v.dob);
@@ -177,8 +178,8 @@ export const CALCULATORS: Calculator[] = [
       "Date difference calculator se do dates ke beech total days, weeks, months aur years ka exact antar jaanein — project planning aur events ke liye.",
     keywords: ["date difference calculator", "days between dates", "weekday calculator"],
     fields: [
-      { name: "from", label: "From Date", type: "text", default: "2025-01-01", placeholder: "YYYY-MM-DD" },
-      { name: "to", label: "To Date", type: "text", default: "2025-12-31", placeholder: "YYYY-MM-DD" },
+      { name: "from", label: "From Date", type: "text", default: "", placeholder: "YYYY-MM-DD" },
+      { name: "to", label: "To Date", type: "text", default: "", placeholder: "YYYY-MM-DD" },
     ],
     compute: (v) => {
       const a = new Date(v.from);
@@ -901,6 +902,7 @@ export const CALCULATORS: Calculator[] = [
     description:
       "Random number generator se apni range (min-max) aur number of results choose karke random numbers banayein — draws, quizzes aur testing ke liye.",
     keywords: ["random number generator", "random number picker", "random picker"],
+    clientOnly: true,
     fields: [
       { name: "min", label: "Minimum", type: "number", default: 1 },
       { name: "max", label: "Maximum", type: "number", default: 100 },

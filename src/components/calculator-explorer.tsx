@@ -3,11 +3,17 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import type { Calculator } from "@/lib/calculators";
+type CalcCard = {
+  slug: string;
+  name: string;
+  short: string;
+  category: string;
+  keywords: string[];
+};
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 
-export function CalculatorExplorer({ calculators }: { calculators: Calculator[] }) {
+export function CalculatorExplorer({ calculators }: { calculators: CalcCard[] }) {
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -19,7 +25,7 @@ export function CalculatorExplorer({ calculators }: { calculators: Calculator[] 
   }, [query, calculators]);
 
   const grouped = useMemo(() => {
-    const map = new Map<string, Calculator[]>();
+    const map = new Map<string, CalcCard[]>();
     for (const c of filtered) {
       const list = map.get(c.category) ?? [];
       list.push(c);

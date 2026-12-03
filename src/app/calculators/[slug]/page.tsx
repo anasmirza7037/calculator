@@ -121,7 +121,7 @@ export default async function CalculatorPage({
       )}
 
       <div className="mt-6">
-        <CalculatorForm calc={calc} />
+        <CalculatorForm slug={calc.slug} />
       </div>
 
       <AdSlot className="my-8" />

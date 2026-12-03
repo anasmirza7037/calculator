@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { Calculator, Field, Result } from "@/lib/calculators";
+import { useEffect, useMemo, useState } from "react";
+import { getCalculator, type Calculator, type Field, type Result } from "@/lib/calculators";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,12 +18,15 @@ function initialValues(calc: Calculator) {
   const v: Record<string, number | string> = {};
   for (const f of calc.fields) {
     if (f.type === "select") {
-      const idx = f.options?.findIndex((o) => o.value === f.default) ?? -1;
+      const idx = f.options?.findIndex((o: { value: string }) => o.value === f.default) ?? -1;
       v[f.name] = idx >= 0 ? idx : 0;
     } else if (f.type === "number") {
       v[f.name] = typeof f.default === "number" ? f.default : 0;
     } else {
       v[f.name] = f.default ?? "";
+      if (!v[f.name] && (f.name === "today" || f.name === "to" || f.name === "from")) {
+        v[f.name] = new Date().toISOString().slice(0, 10);
+      }
     }
   }
   return v;
@@ -42,18 +45,23 @@ function numberFields(calc: Calculator, values: Record<string, number | string>)
   return out;
 }
 
-export function CalculatorForm({ calc }: { calc: Calculator }) {
+export function CalculatorForm({ slug }: { slug: string }) {
+  const calc = getCalculator(slug)!;
   const [values, setValues] = useState<Record<string, number | string>>(() =>
     initialValues(calc)
   );
 
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const results: Result[] = useMemo(() => {
+    if (calc.clientOnly && !mounted) return [];
     try {
       return calc.compute(numberFields(calc, values));
     } catch {
       return [{ label: "Error", value: "Calculation nahi ho paaya" }];
     }
-  }, [calc, values]);
+  }, [calc, values, mounted]);
 
   function update(field: Field, raw: string) {
     setValues((prev) => ({
@@ -132,10 +140,13 @@ export function CalculatorForm({ calc }: { calc: Calculator }) {
                   if (f.type === "number") {
                     next[f.name] = typeof f.default === "number" ? f.default : 0;
                   } else if (f.type === "select") {
-                    const idx = f.options?.findIndex((o) => o.value === f.default) ?? -1;
+                    const idx = f.options?.findIndex((o: { value: string }) => o.value === f.default) ?? -1;
                     next[f.name] = idx >= 0 ? idx : 0;
                   } else {
                     next[f.name] = f.default ?? "";
+                    if (!next[f.name] && (f.name === "today" || f.name === "to" || f.name === "from")) {
+                      next[f.name] = new Date().toISOString().slice(0, 10);
+                    }
                   }
                 }
                 return next;

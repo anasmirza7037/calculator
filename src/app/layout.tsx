@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | CalcHub",
   },
   description:
-    "Free online calculator hub — BMI, EMI, SIP, GST, age, percentage, area, temperature converter aur 30+ calculators. Bina sign-up, instant results.",
+    "Free online calculator hub — BMI, EMI, SIP, GST, age, percentage, area, temperature converter aur 29 free calculators. Bina sign-up, instant results.",
   applicationName: "CalcHub",
   keywords: ["calculator", "online calculator", "free calculator", "emi calculator", "bmi calculator"],
   alternates: { canonical: "/" },
